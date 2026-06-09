@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>音樂推薦測驗</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #1f2430;
+      --text: #f4f7fb;
+      --muted: #a8b0c0;
+      --primary: #8b5cf6;
+      --primary-2: #22d3ee;
+      --accent: #f472b6;
+      --border: rgba(255,255,255,0.08);
+      --shadow: 0 20px 50px rgba(0,0,0,0.35);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(139,92,246,0.18), transparent 25%),
+        radial-gradient(circle at top right, rgba(34,211,238,0.12), transparent 22%),
+        linear-gradient(180deg, #0b0d12 0%, #111520 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 16px 60px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      letter-spacing: 0.04em;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 720px;
+      margin: 12px auto 0;
+      line-height: 1.7;
+    }
+
+    .grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .card {
+      background: rgba(23,26,33,0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      backdrop-filter: blur(12px);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 16px;
+      font-size: 1.1rem;
+    }
+
+    .section-title span {
+      color: var(--primary-2);
+    }
+
+    .option-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+    }
+
+    .option {
+      padding: 14px 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.2s ease;
+      text-align: center;
+      user-select: none;
+    }
+
+    .option:hover {
+      transform: translateY(-2px);
+      border-color: rgba(139,92,246,0.6);
+    }
+
+    .option.selected {
+      background: linear-gradient(135deg, rgba(139,92,246,0.25), rgba(34,211,238,0.15));
+      border-color: rgba(139,92,246,0.9);
+      box-shadow: 0 0 0 1px rgba(139,92,246,0.2) inset;
+    }
+
+    .option small {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .slider-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    .slider-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .slider-value {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: #242938;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(255,255,255,0.2);
+    }
+
+    .result {
+      margin-top: 24px;
+      display: none;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+    }
+
+    .result.active {
+      display: grid;
+    }
+
+    .result-box h3 {
+      margin-top: 0;
+    }
+
+    .summary {
+      line-height: 1.8;
+      color: #e8ecf5;
+      white-space: pre-wrap;
+    }
+
+    .song-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .song {
+      background: var(--panel-2);
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .song-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .song-desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(139,92,246,0.18);
+      color: #d8c9ff;
+      margin-right: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 800px) {
+      .result {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <h1>音樂推薦測驗</h1>
+      <p>透過音樂種子、情境、曲風與能量節奏，快速找到最適合你的歌手與歌曲。</p>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <h2 class="section-title"><span>1.</span> 音樂種子</h2>
+        <div class="option-group" id="seedGroup"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title"><span>2.</span> 當前情境</h2>
+        <div class="option-group" id="moodGroup"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title"><span>3.</span> 偏好曲風</h2>
+        <div class="option-group" id="genreGroup"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title"><span>4.</span> 能量節奏</h2>
+        <div class="slider-wrap">
+          <input type="range" min="1" max="10" value="5" id="energySlider" />
+          <div class="slider-meta">
+            <div>慵懶放鬆 → 嗨翻炸裂</div>
+            <div>目前：<span class="slider-value" id="energyLabel">中等活力</span>（<span id="energyValue">5</span>）</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title"><span>5.</span> 產生推薦</h2>
+        <div class="actions">
+          <button class="btn-primary" id="generateBtn">開始分析</button>
+          <button class="btn-secondary" id="resetBtn">重設</button>
+        </div>
+      </section>
+
+      <section class="result" id="resultArea">
+        <div class="card result-box">
+          <h3>測驗結論</h3>
+          <div class="summary" id="summaryText"></div>
+        </div>
+        <div class="card result-box">
+          <h3>最適合的歌手</h3>
+          <div id="bestArtist"></div>
+          <h3 style="margin-top: 20px;">推薦歌曲 5 首</h3>
+          <div class="song-list" id="songList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const seeds = [
+      { name: "周杰倫", tags: ["華語", "流行", "創作"] },
+      { name: "Taylor Swift", tags: ["流行", "敘事", "情感"] },
+      { name: "五月天", tags: ["搖滾", "熱血", "樂團"] },
+      { name: "Coldplay", tags: ["搖滾", "抒情", "大眾"] },
+      { name: "Bruno Mars", tags: ["R&B", "放克", "靈魂"] },
+      { name: "BTS", tags: ["K-pop", "舞曲", "能量"] },
+      { name: "Adele", tags: ["抒情", "靈魂", "深情"] },
+      { name: "Nujabes", tags: ["Lo-Fi", "氛圍", "沉浸"] }
+    ];
+
+    const moods = [
+      "工作讀書", "健身運動", "一人微醺", "失戀療傷",
+      "睡前助眠", "早晨時光", "朋友出遊", "通勤路上"
+    ];
+
+    const genres = [
+      "流行", "搖滾", "city pop", "Lo-Fi", "C-pop",
+      "K-pop", "嘻哈饒舌", "舞曲", "另類流行樂", "R&B", "音樂魂", "懷舊經典"
+    ];
+
+    const seedGroup = document.getElementById("seedGroup");
+    const moodGroup = document.getElementById("moodGroup");
+    const genreGroup = document.getElementById("genreGroup");
+    const energySlider = document.getElementById("energySlider");
+    const energyLabel = document.getElementById("energyLabel");
+    const energyValue = document.getElementById("energyValue");
+    const generateBtn = document.getElementById("generateBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const resultArea = document.getElementById("resultArea");
+    const summaryText = document.getElementById("summaryText");
+    const bestArtist = document.getElementById("bestArtist");
+    const songList = document.getElementById("songList");
+
+    let selectedSeed = null;
+    let selectedMood = null;
+    let selectedGenre = null;
+
+    function renderOptions(container, items, type) {
+      container.innerHTML = "";
+      items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "option";
+        div.innerHTML = typeof item === "string"
+          ? `<div>${item}</div>`
+          : `<div>item.name{item.name}item.name
